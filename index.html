@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPORT / LIFE</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;800;900&family=Barlow:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --black:#0a0a0a;
+  --white:#f5f4f0;
+  --off:#eceae3;
+  --mid:#888;
+  --thin:rgba(10,10,10,0.11);
+  --thin-w:rgba(245,244,240,0.08);
+}
+html{scroll-behavior:smooth;}
+body{background:var(--white);color:var(--black);font-family:'Barlow',sans-serif;font-weight:300;overflow-x:hidden;}
+
+/* ─── MENU BTN ─── */
+.menu-btn{
+  position:fixed;top:28px;left:40px;z-index:600;
+  background:none;border:none;cursor:pointer;
+  display:flex;flex-direction:column;gap:5px;padding:8px;
+}
+.menu-btn span{
+  display:block;width:28px;height:1.5px;
+  background:var(--white);
+  transition:transform .4s cubic-bezier(.4,0,.2,1),opacity .3s,background .3s;
+  transform-origin:center;
+}
+.menu-btn.dark span{background:var(--black);}
+.menu-btn.open span{background:var(--white)!important;}
+.menu-btn.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg);}
+.menu-btn.open span:nth-child(2){opacity:0;transform:scaleX(0);}
+.menu-btn.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg);}
+
+/* ─── SIDE PANEL ─── */
+.side-panel{
+  position:fixed;top:0;left:0;bottom:0;
+  width:min(400px,85vw);
+  background:var(--black);
+  z-index:550;
+  transform:translateX(-100%);
+  transition:transform .55s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;
+  padding:100px 48px 60px;
+  border-right:1px solid rgba(245,244,240,.06);
+}
+.side-panel.open{transform:translateX(0);}
+.panel-label{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:10px;letter-spacing:4px;text-transform:uppercase;
+  color:rgba(245,244,240,.2);margin-bottom:40px;
+}
+.panel-links{list-style:none;flex:1;}
+.panel-links li{border-bottom:1px solid rgba(245,244,240,.06);}
+.panel-link{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:20px 0;
+  font-family:'Barlow Condensed',sans-serif;
+  font-weight:700;font-size:32px;text-transform:uppercase;
+  letter-spacing:-.5px;color:rgba(245,244,240,.45);
+  background:none;border:none;width:100%;text-align:left;cursor:pointer;
+  transition:color .25s;
+}
+.panel-link:hover{color:var(--white);}
+.panel-link .arr{font-size:18px;font-weight:300;opacity:.3;transition:opacity .25s,transform .25s;}
+.panel-link:hover .arr{opacity:1;transform:translateX(6px);}
+.panel-footer{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:10px;letter-spacing:3px;text-transform:uppercase;
+  color:rgba(245,244,240,.15);padding-top:40px;
+}
+
+/* ─── OVERLAY (behind panel) ─── */
+.overlay{
+  position:fixed;inset:0;background:rgba(10,10,10,.55);
+  z-index:500;opacity:0;pointer-events:none;
+  transition:opacity .4s;
+}
+.overlay.open{opacity:1;pointer-events:all;}
+
+/* ─── FULL OVERLAYS (menu sections) ─── */
+.page-overlay{
+  position:fixed;inset:0;
+  background:var(--white);
+  z-index:700;
+  transform:translateY(100%);
+  transition:transform .6s cubic-bezier(.4,0,.2,1);
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.page-overlay.dark-overlay{background:var(--black);}
+.page-overlay.open{transform:translateY(0);}
+
+.overlay-header{
+  position:sticky;top:0;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:24px 48px;
+  background:inherit;
+  border-bottom:1px solid var(--thin);
+  z-index:10;
+}
+.dark-overlay .overlay-header{border-color:var(--thin-w);}
+.overlay-title{
+  font-family:'Barlow Condensed',sans-serif;
+  font-weight:900;font-size:18px;text-transform:uppercase;
+  letter-spacing:2px;
+}
+.dark-overlay .overlay-title{color:var(--white);}
+.overlay-close{
+  background:none;border:none;cursor:pointer;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:13px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--mid);transition:color .2s;padding:4px 0;
+}
+.overlay-close:hover{color:var(--black);}
+.dark-overlay .overlay-close{color:rgba(245,244,240,.35);}
+.dark-overlay .overlay-close:hover{color:var(--white);}
+.overlay-body{padding:80px 48px 120px;}
+
+/* ─── LOGO ─── */
+.site-logo{
+  position:fixed;top:28px;right:44px;z-index:600;
+  font-family:'Barlow Condensed',sans-serif;
+  font-weight:800;font-size:13px;letter-spacing:6px;
+  text-transform:uppercase;color:var(--white);
+  text-decoration:none;transition:color .3s;
+}
+.site-logo.dark{color:var(--black);}
+
+/* ─── HERO ─── */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  justify-content:flex-end;padding:0 48px 80px;
+  position:relative;overflow:hidden;background:var(--black);
+}
+.hero-img{position:absolute;inset:0;}
+.hero-img img{
+  width:100%;height:100%;object-fit:cover;
+  filter:grayscale(100%) brightness(.42);will-change:transform;
+}
+.hero-img::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(10,10,10,.85) 0%,rgba(10,10,10,.1) 65%);
+}
+.hero-inner{position:relative;z-index:2;}
+.hero-tag{
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:11px;letter-spacing:5px;text-transform:uppercase;
+  color:rgba(245,244,240,.38);margin-bottom:20px;font-weight:400;
+  opacity:0;animation:up .9s .3s forwards;
+}
+h1.hero-h{
+  font-family:'Barlow Condensed',sans-serif;font-weight:900;
+  font-size:clamp(72px,11vw,156px);line-height:.88;
+  letter-spacing:-1px;text-transform:uppercase;color:var(--white);
+  opacity:0;animation:up .9s .5s forwards;
+}
+h1.hero-h em{font-style:normal;font-weight:300;}
+.hero-foot{
+  margin-top:48px;display:flex;justify-content:space-between;align-items:flex-end;
+  opacity:0;animation:up .9s .8s forwards;
+}
+.hero-desc{font-size:14px;color:rgba(245,244,240,.45);max-width:340px;line-height:1.8;font-weight:300;}
+.scroll-hint{
+  font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:4px;
+  text-transform:uppercase;color:rgba(245,244,240,.25);writing-mode:vertical-rl;
+  display:flex;align-items:center;gap:12px;
+}
+.scroll-hint::before{content:'';width:1px;height:56px;background:rgba(245,244,240,.14);}
+
+/* ─── INTRO ─── */
+.intro{
+  padding:160px 48px;
+  display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:end;
+  border-bottom:1px solid var(--thin);
+}
+.intro-big{
+  font-family:'Barlow Condensed',sans-serif;font-weight:900;
+  font-size:clamp(110px,14vw,200px);line-height:.92;letter-spacing:-5px;
+}
+.intro-big span{display:block;}
+.intro-big span:first-child{-webkit-text-stroke:1.5px var(--black);color:transparent;}
+.intro-copy p{font-size:15px;line-height:1.9;color:#444;margin-bottom:24px;}
+.intro-copy p strong{font-weight:600;color:var(--black);}
+.intro-source{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--mid);}
+
+/* ─── SEC HEAD ─── */
+.sec-head{
+  padding:100px 48px 0;
+  display:flex;justify-content:space-between;align-items:baseline;
+  border-top:1px solid var(--thin);
+}
+.sec-n{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:3px;color:var(--mid);font-weight:400;}
+.sec-t{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(48px,7vw,92px);text-transform:uppercase;letter-spacing:-1px;line-height:1;flex:1;padding:0 60px;}
+
+/* ─── LOOKBOOK ─── */
+.lookbook{padding-bottom:0;}
+.lb-scroll{
+  margin-top:80px;display:flex;overflow-x:auto;
+  border-top:1px solid var(--thin);scrollbar-width:none;cursor:grab;
+}
+.lb-scroll:active{cursor:grabbing;}
+.lb-scroll::-webkit-scrollbar{display:none;}
+.lb-item{flex:0 0 460px;height:560px;position:relative;overflow:hidden;border-right:1px solid rgba(10,10,10,.08);}
+.lb-item:last-child{border-right:none;}
+.lb-img{width:100%;height:100%;object-fit:cover;filter:grayscale(100%) brightness(.55);transition:transform .7s cubic-bezier(.4,0,.2,1);}
+.lb-item:hover .lb-img{transform:scale(1.04);}
+.lb-item::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,10,.75) 0%,transparent 50%);}
+.lb-cnt{position:absolute;bottom:0;left:0;right:0;padding:36px;z-index:2;}
+.lb-num{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:3px;color:rgba(245,244,240,.4);text-transform:uppercase;margin-bottom:6px;}
+.lb-name{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:42px;text-transform:uppercase;color:var(--white);line-height:1;}
+.lb-sub{font-size:12px;color:rgba(245,244,240,.4);margin-top:6px;font-weight:300;}
+
+/* ─── DISCIPLINES ─── */
+.sports{padding-bottom:120px;}
+.sport-row{
+  display:grid;grid-template-columns:80px 1fr 260px 130px;
+  align-items:center;gap:48px;padding:0 48px;
+  border-top:1px solid var(--thin);cursor:pointer;
+}
+.sport-row-inner{
+  display:grid;grid-template-columns:80px 1fr 260px 130px;
+  align-items:center;gap:48px;padding:32px 0;
+  grid-column:1/-1;transition:opacity .25s;
+}
+.sport-row:hover .sport-row-inner{opacity:.65;}
+.sport-row.active .sport-row-inner{opacity:1;}
+.s-idx{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;color:var(--mid);}
+.s-name-wrap{display:flex;flex-direction:column;gap:5px;}
+.s-name{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:36px;text-transform:uppercase;line-height:1;transition:letter-spacing .4s;}
+.sport-row:hover .s-name,.sport-row.active .s-name{letter-spacing:2px;}
+.s-sub{font-size:12px;color:var(--mid);font-weight:300;}
+.s-desc-col{font-size:13px;color:#666;line-height:1.7;font-weight:300;}
+.s-stat{text-align:right;}
+.s-stat-n{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;line-height:1;display:block;}
+.s-stat-l{font-size:10px;color:var(--mid);letter-spacing:1px;text-transform:uppercase;display:block;margin-top:4px;}
+.sport-expand{
+  grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;
+  max-height:0;overflow:hidden;
+  transition:max-height .6s cubic-bezier(.4,0,.2,1);
+}
+.sport-expand.open{max-height:500px;border-top:1px solid var(--thin);}
+.sport-row:last-child{border-bottom:1px solid var(--thin);}
+.expand-img{height:360px;overflow:hidden;}
+.expand-img img{width:100%;height:100%;object-fit:cover;filter:grayscale(100%) brightness(.65);}
+.expand-info{padding:48px 44px;background:var(--off);display:flex;flex-direction:column;justify-content:center;}
+.expand-title{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:44px;text-transform:uppercase;letter-spacing:-.5px;margin-bottom:20px;line-height:1;}
+.expand-body{font-size:14px;color:#555;line-height:1.8;font-weight:300;margin-bottom:24px;}
+.expand-tags{display:flex;flex-wrap:wrap;gap:8px;}
+.expand-tag{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:6px 14px;border:1px solid rgba(10,10,10,.18);color:var(--mid);}
+
+/* float img */
+.float-img{position:fixed;pointer-events:none;width:220px;height:280px;z-index:400;overflow:hidden;opacity:0;transform:translate(-50%,-55%);transition:opacity .25s;}
+.float-img img{width:100%;height:100%;object-fit:cover;filter:grayscale(100%);}
+
+/* ─── STATS STRIP ─── */
+.stats-strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--black);}
+.st-box{padding:60px 44px;border-right:1px solid var(--thin-w);}
+.st-box:last-child{border-right:none;}
+.st-n{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:62px;color:var(--white);line-height:1;letter-spacing:-1px;}
+.st-l{font-size:12px;color:rgba(245,244,240,.3);margin-top:12px;font-weight:300;line-height:1.5;}
+
+/* ─── TIMELINE ─── */
+.timeline{padding-bottom:0;}
+.tl-list{margin-top:80px;}
+.tl-row{
+  display:grid;grid-template-columns:140px 1fr;gap:48px;
+  padding:40px 48px;border-top:1px solid var(--thin);
+  opacity:0;transform:translateY(18px);transition:all .6s cubic-bezier(.4,0,.2,1);
+}
+.tl-row:last-child{border-bottom:1px solid var(--thin);}
+.tl-row.vis{opacity:1;transform:none;}
+.tl-yr{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:30px;letter-spacing:-.5px;padding-top:2px;}
+.tl-yr small{font-size:13px;font-weight:300;display:block;color:var(--mid);}
+.tl-head{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px;text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;}
+.tl-body{font-size:13px;color:#666;line-height:1.8;max-width:580px;font-weight:300;}
+
+/* ─── QUOTE ─── */
+.quote-s{padding:160px 48px;background:var(--black);}
+.quote-mark{font-family:'Barlow Condensed',sans-serif;font-size:120px;line-height:.7;color:rgba(245,244,240,.05);display:block;margin-bottom:8px;}
+.quote-text{font-family:'Barlow Condensed',sans-serif;font-weight:300;font-size:clamp(28px,4vw,52px);line-height:1.2;color:var(--white);letter-spacing:-.5px;max-width:900px;}
+.quote-author{margin-top:48px;font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:4px;text-transform:uppercase;color:rgba(245,244,240,.22);}
+
+/* ─── FOOTER ─── */
+footer{padding:56px 48px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--thin);}
+.f-logo{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:14px;letter-spacing:6px;text-transform:uppercase;}
+.f-info{font-size:11px;color:var(--mid);text-align:right;line-height:1.8;}
+
+/* ════════════════════════════════════
+   OVERLAY PAGE COMPONENTS
+════════════════════════════════════ */
+
+/* BENEFITS */
+.ben-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--thin);}
+.ben-card{padding:52px 44px;border-right:1px solid var(--thin);border-bottom:1px solid var(--thin);transition:background .3s;}
+.ben-card:nth-child(3n){border-right:none;}
+.ben-card:hover{background:var(--off);}
+.ben-idx{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:3px;color:var(--mid);margin-bottom:36px;font-weight:400;}
+.ben-t{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;}
+.ben-copy{font-size:13px;color:#666;line-height:1.8;font-weight:300;}
+.ben-fig{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:50px;margin-top:32px;letter-spacing:-1px;line-height:1;}
+.ben-fig small{display:block;font-size:12px;font-weight:300;letter-spacing:1px;color:var(--mid);margin-top:4px;}
+
+/* MYTHS */
+.myth-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--thin-w);}
+.myth-card{padding:52px 48px;border-right:1px solid var(--thin-w);border-bottom:1px solid var(--thin-w);transition:background .3s;}
+.myth-card:nth-child(2n){border-right:none;}
+.myth-card:hover{background:rgba(245,244,240,.03);}
+.myth-lbl{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:4px;text-transform:uppercase;margin-bottom:16px;}
+.myth-lbl.m{color:rgba(255,80,80,.5);}
+.myth-lbl.r{color:rgba(245,244,240,.28);}
+.myth-txt{font-size:15px;line-height:1.8;font-weight:300;}
+.myth-txt.m{color:rgba(245,244,240,.3);text-decoration:line-through;text-decoration-color:rgba(255,80,80,.25);}
+.myth-txt.r{color:rgba(245,244,240,.72);}
+.myth-div{display:flex;align-items:center;gap:14px;margin:18px 0;}
+.myth-div::before,.myth-div::after{content:'';flex:1;height:1px;background:rgba(245,244,240,.07);}
+.myth-div span{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:3px;color:rgba(245,244,240,.18);text-transform:uppercase;}
+
+/* COMPARE */
+.cmp-selects{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:3px;}
+.cmp-sel{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:22px 28px;border:1px solid var(--thin);background:var(--white);color:var(--black);appearance:none;cursor:pointer;outline:none;transition:background .2s;}
+.cmp-sel:hover{background:var(--off);}
+.cmp-result{display:grid;grid-template-columns:1fr 1fr;gap:3px;}
+.cmp-col{padding:40px;background:var(--off);border:1px solid var(--thin);}
+.cmp-col-name{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:36px;text-transform:uppercase;letter-spacing:-.5px;margin-bottom:28px;padding-bottom:16px;border-bottom:1px solid var(--thin);}
+.cmp-row{display:flex;justify-content:space-between;align-items:baseline;padding:13px 0;border-bottom:1px solid rgba(10,10,10,.06);}
+.cmp-lbl{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--mid);}
+.cmp-val{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px;}
+.cmp-bar{height:3px;background:rgba(10,10,10,.08);margin-top:4px;}
+.cmp-bar-fill{height:100%;background:var(--black);transform:scaleX(0);transform-origin:left;transition:transform 1s cubic-bezier(.4,0,.2,1);}
+.cmp-rec{margin-top:20px;font-size:12px;color:var(--mid);line-height:1.6;font-weight:300;}
+
+/* CALC */
+.calc-wrap{display:grid;grid-template-columns:1fr 1fr;gap:3px;}
+.calc-in{background:var(--off);padding:52px 44px;}
+.calc-out{background:var(--black);padding:52px 44px;display:flex;flex-direction:column;justify-content:center;}
+.calc-grp{margin-bottom:32px;}
+.calc-lbl{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--mid);margin-bottom:10px;display:block;}
+.calc-field{width:100%;font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:13px 0;border:none;border-bottom:1px solid var(--thin);background:transparent;color:var(--black);appearance:none;outline:none;cursor:pointer;}
+.calc-field.big{font-size:40px;font-weight:900;letter-spacing:-1px;}
+.calc-field::placeholder{color:rgba(10,10,10,.18);}
+.calc-go{margin-top:32px;font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:700;padding:16px 0;background:var(--black);color:var(--white);border:none;width:100%;cursor:pointer;transition:opacity .2s;}
+.calc-go:hover{opacity:.75;}
+.out-lbl{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:rgba(245,244,240,.28);margin-bottom:6px;}
+.out-num{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:72px;color:var(--white);line-height:1;letter-spacing:-2px;margin-bottom:2px;}
+.out-unit{font-family:'Barlow Condensed',sans-serif;font-size:13px;color:rgba(245,244,240,.3);letter-spacing:2px;text-transform:uppercase;margin-bottom:40px;}
+.out-note{font-size:12px;color:rgba(245,244,240,.22);line-height:1.7;font-weight:300;max-width:280px;}
+
+/* FACTS */
+.facts-row{display:flex;overflow-x:auto;border-top:1px solid var(--thin);scrollbar-width:none;}
+.facts-row::-webkit-scrollbar{display:none;}
+.fact-cell{flex:0 0 360px;padding:60px 44px;border-right:1px solid var(--thin);}
+.fact-cell:last-child{border-right:none;}
+.fact-lbl{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--mid);margin-bottom:22px;}
+.fact-txt{font-size:15px;color:#333;line-height:1.8;font-weight:300;}
+.fact-txt strong{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:46px;display:block;line-height:1;color:var(--black);margin-bottom:8px;letter-spacing:-1px;}
+
+/* QUIZ */
+.quiz-wrap{max-width:660px;margin:0 auto;}
+.q-q{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:30px;text-transform:uppercase;letter-spacing:.5px;color:var(--white);margin-bottom:36px;line-height:1.2;}
+.q-os{display:flex;flex-direction:column;gap:2px;}
+.q-o{padding:18px 22px;background:rgba(245,244,240,.04);border:1px solid rgba(245,244,240,.07);color:rgba(245,244,240,.5);font-family:'Barlow Condensed',sans-serif;font-size:15px;letter-spacing:1px;text-transform:uppercase;text-align:left;cursor:pointer;transition:all .2s;}
+.q-o:hover{background:rgba(245,244,240,.08);color:var(--white);border-color:rgba(245,244,240,.18);}
+.q-o.correct{background:rgba(245,244,240,.1);color:var(--white);border-color:rgba(245,244,240,.5);}
+.q-o.wrong{color:rgba(245,244,240,.18);border-color:transparent;text-decoration:line-through;}
+.q-bot{display:flex;justify-content:space-between;align-items:center;margin-top:28px;}
+.q-prog{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:3px;color:rgba(245,244,240,.22);text-transform:uppercase;}
+.q-feed{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;display:none;}
+.q-btn{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--black);background:var(--white);border:none;padding:13px 30px;cursor:pointer;font-weight:700;display:none;transition:opacity .2s;}
+.q-btn:hover{opacity:.75;}
+.overlay-sec-title{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(40px,6vw,80px);text-transform:uppercase;letter-spacing:-1px;line-height:1;margin-bottom:60px;}
+
+/* ─── UTILS ─── */
+.reveal{opacity:0;transform:translateY(22px);transition:all .7s cubic-bezier(.4,0,.2,1);}
+.reveal.vis{opacity:1;transform:none;}
+@keyframes up{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);}}
+
+@media(max-width:900px){
+  .menu-btn{left:20px;}
+  .site-logo{right:24px;}
+  .hero{padding:0 24px 60px;}
+  .intro{grid-template-columns:1fr;gap:40px;padding:80px 24px;}
+  .sec-head{flex-wrap:wrap;gap:12px;padding:80px 24px 0;}
+  .sec-t{padding:0;font-size:48px;}
+  .sport-row,.sport-row-inner{grid-template-columns:40px 1fr;gap:16px;}
+  .sport-row{padding:0 24px;}
+  .s-desc-col,.s-stat{display:none;}
+  .sport-expand{grid-template-columns:1fr;}
+  .expand-img{height:240px;}
+  .stats-strip{grid-template-columns:1fr 1fr;}
+  .st-box{padding:36px 24px;border-bottom:1px solid var(--thin-w);}
+  .tl-row{grid-template-columns:80px 1fr;padding:28px 24px;gap:20px;}
+  .overlay-body{padding:40px 24px 80px;}
+  .overlay-header{padding:20px 24px;}
+  .ben-grid{grid-template-columns:1fr;}
+  .ben-card{border-right:none;}
+  .myth-grid{grid-template-columns:1fr;}
+  .myth-card{border-right:none;}
+  .cmp-selects,.cmp-result,.calc-wrap{grid-template-columns:1fr;}
+  .lb-item{flex:0 0 300px;height:400px;}
+  .quote-s{padding:100px 24px;}
+  footer{padding:40px 24px;flex-direction:column;gap:20px;}
+  .f-info{text-align:center;}
+}
+</style>
+</head>
+<body>
+
+<!-- FLOAT IMG -->
+<div class="float-img" id="floatImg"><img id="floatSrc" src="" alt=""></div>
+
+<!-- BACKDROP -->
+<div class="overlay" id="menuOverlay" onclick="closeMenu()"></div>
+
+<!-- MENU BTN -->
+<button class="menu-btn" id="menuBtn" onclick="toggleMenu()">
+  <span></span><span></span><span></span>
+</button>
+
+<!-- SIDE PANEL -->
+<nav class="side-panel" id="sidePanel">
+  <div class="panel-label">// Разделы</div>
+  <ul class="panel-links">
+    <li><button class="panel-link" onclick="openPage('benefits')">Польза <span class="arr">→</span></button></li>
+    <li><button class="panel-link" onclick="openPage('myths')">Мифы <span class="arr">→</span></button></li>
+    <li><button class="panel-link" onclick="openPage('compare')">Сравнение <span class="arr">→</span></button></li>
+    <li><button class="panel-link" onclick="openPage('calc')">Калькулятор <span class="arr">→</span></button></li>
+    <li><button class="panel-link" onclick="openPage('facts')">Факты <span class="arr">→</span></button></li>
+    <li><button class="panel-link" onclick="openPage('quiz')">Тест <span class="arr">→</span></button></li>
+  </ul>
+  <div class="panel-footer">Sport / Life — 2026</div>
+</nav>
+
+<!-- LOGO -->
+<a href="#" class="site-logo" id="siteLogo">Sport / Life</a>
+
+<!-- ══════════════════════════════════════
+     OVERLAY PAGES
+══════════════════════════════════════ -->
+
+<!-- BENEFITS -->
+<div class="page-overlay" id="page-benefits">
+  <div class="overlay-header">
+    <span class="overlay-title">Польза от спорта</span>
+    <button class="overlay-close" onclick="closePage('benefits')">✕ Закрыть</button>
+  </div>
+  <div class="overlay-body">
+    <div class="ben-grid">
+      <div class="ben-card"><div class="ben-idx">01 — Кардио</div><div class="ben-t">Сердце и сосуды</div><div class="ben-copy">Кардионагрузки укрепляют сердечную мышцу, снижают давление и уровень «плохого» холестерина. 30 минут ходьбы в день уже меняет показатели.</div><div class="ben-fig">−35%<small>риск инфаркта</small></div></div>
+      <div class="ben-card"><div class="ben-idx">02 — Нейро</div><div class="ben-t">Мозг и психика</div><div class="ben-copy">Упражнения стимулируют нейрогенез. При лёгкой депрессии эффективны не хуже антидепрессантов — без побочных эффектов.</div><div class="ben-fig">×2<small>концентрация BDNF</small></div></div>
+      <div class="ben-card"><div class="ben-idx">03 — Скелет</div><div class="ben-t">Мышцы и кости</div><div class="ben-copy">Силовые тренировки повышают плотность костей и замедляют саркопению — возрастное разрушение мышечной ткани после 30 лет.</div><div class="ben-fig">+15%<small>плотность костей</small></div></div>
+      <div class="ben-card"><div class="ben-idx">04 — Сон</div><div class="ben-t">Восстановление</div><div class="ben-copy">Физически активные люди засыпают быстрее и проводят больше времени в фазе медленного сна.</div><div class="ben-fig">+21%<small>глубокий сон</small></div></div>
+      <div class="ben-card"><div class="ben-idx">05 — Иммунитет</div><div class="ben-t">Защита</div><div class="ben-copy">Умеренные нагрузки повышают активность NK-клеток и T-лимфоцитов. Тренирующиеся болеют ОРВИ вдвое реже.</div><div class="ben-fig">+40%<small>активность T-клеток</small></div></div>
+      <div class="ben-card"><div class="ben-idx">06 — Метабо</div><div class="ben-t">Обмен веществ</div><div class="ben-copy">Каждый кг мышц сжигает +13 ккал в день даже в покое. Мышечная масса — метаболически активная ткань.</div><div class="ben-fig">+13<small>ккал/кг мышц в покое</small></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MYTHS -->
+<div class="page-overlay dark-overlay" id="page-myths">
+  <div class="overlay-header">
+    <span class="overlay-title">Мифы о спорте</span>
+    <button class="overlay-close" onclick="closePage('myths')">✕ Закрыть</button>
+  </div>
+  <div class="overlay-body">
+    <div class="myth-grid">
+      <div class="myth-card"><div class="myth-lbl m">// Миф</div><div class="myth-txt m">Нужно тренироваться каждый день</div><div class="myth-div"><span>vs</span></div><div class="myth-lbl r">// Реальность</div><div class="myth-txt r">3–4 тренировки в неделю с отдыхом дают лучший результат. Мышцы растут именно во время восстановления.</div></div>
+      <div class="myth-card"><div class="myth-lbl m">// Миф</div><div class="myth-txt m">Кардио — лучший способ похудеть</div><div class="myth-div"><span>vs</span></div><div class="myth-lbl r">// Реальность</div><div class="myth-txt r">Силовые тренировки ускоряют метаболизм на 24–48 часов. Мышечная масса сжигает калории в покое эффективнее кардио.</div></div>
+      <div class="myth-card"><div class="myth-lbl m">// Миф</div><div class="myth-txt m">После 40 лет заниматься спортом уже поздно</div><div class="myth-div"><span>vs</span></div><div class="myth-lbl r">// Реальность</div><div class="myth-txt r">Люди, начавшие тренироваться в 40–50 лет, снижают риск сердечно-сосудистой смерти на 35%. Поздно не бывает.</div></div>
+      <div class="myth-card"><div class="myth-lbl m">// Миф</div><div class="myth-txt m">Боль в мышцах — признак хорошей тренировки</div><div class="myth-div"><span>vs</span></div><div class="myth-lbl r">// Реальность</div><div class="myth-txt r">Крепатура — адаптация для новичков. Профессионалы почти не ощущают боли. Отсутствие боли ≠ отсутствие прогресса.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- COMPARE -->
+<div class="page-overlay" id="page-compare">
+  <div class="overlay-header">
+    <span class="overlay-title">Сравнение дисциплин</span>
+    <button class="overlay-close" onclick="closePage('compare')">✕ Закрыть</button>
+  </div>
+  <div class="overlay-body">
+    <div class="cmp-selects">
+      <select class="cmp-sel" id="cmpA" onchange="renderCmp()">
+        <option value="football">Футбол</option>
+        <option value="basketball">Баскетбол</option>
+        <option value="swimming">Плавание</option>
+        <option value="running">Бег</option>
+        <option value="cycling">Велоспорт</option>
+        <option value="gym">Силовая</option>
+      </select>
+      <select class="cmp-sel" id="cmpB" onchange="renderCmp()">
+        <option value="basketball">Баскетбол</option>
+        <option value="football">Футбол</option>
+        <option value="swimming">Плавание</option>
+        <option value="running">Бег</option>
+        <option value="cycling">Велоспорт</option>
+        <option value="gym">Силовая</option>
+      </select>
+    </div>
+    <div style="margin-top:3px;" id="cmpResult"></div>
+  </div>
+</div>
+
+<!-- CALC -->
+<div class="page-overlay" id="page-calc">
+  <div class="overlay-header">
+    <span class="overlay-title">Калькулятор</span>
+    <button class="overlay-close" onclick="closePage('calc')">✕ Закрыть</button>
+  </div>
+  <div class="overlay-body">
+    <div class="calc-wrap">
+      <div class="calc-in">
+        <div class="calc-grp"><label class="calc-lbl">Ваш вес (кг)</label><input class="calc-field big" type="number" id="calcWeight" placeholder="70"></div>
+        <div class="calc-grp"><label class="calc-lbl">Вид спорта</label>
+          <select class="calc-field" id="calcSport">
+            <option value="running">Бег (10 км/ч)</option>
+            <option value="swimming">Плавание</option>
+            <option value="cycling">Велоспорт</option>
+            <option value="football">Футбол</option>
+            <option value="basketball">Баскетбол</option>
+            <option value="gym">Силовая тренировка</option>
+            <option value="walking">Ходьба</option>
+          </select>
+        </div>
+        <div class="calc-grp"><label class="calc-lbl">Длительность (минут)</label><input class="calc-field big" type="number" id="calcTime" placeholder="60"></div>
+        <button class="calc-go" onclick="runCalc()">Рассчитать →</button>
+      </div>
+      <div class="calc-out">
+        <div><div class="out-lbl">Ккал сожжёно</div><div class="out-num" id="outKcal">—</div><div class="out-unit">Ккал</div></div>
+        <div><div class="out-lbl">Мин в день для +1 года жизни</div><div class="out-num" id="outMin">25</div><div class="out-unit">Мин / день</div></div>
+        <div class="out-note" id="outNote">Введите данные и нажмите «Рассчитать»</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FACTS -->
+<div class="page-overlay" id="page-facts">
+  <div class="overlay-header">
+    <span class="overlay-title">Факты о спорте</span>
+    <button class="overlay-close" onclick="closePage('facts')">✕ Закрыть</button>
+  </div>
+  <div class="overlay-body" style="padding-left:0;padding-right:0;">
+    <div class="facts-row">
+      <div class="fact-cell"><div class="fact-lbl">// Парадокс усталости</div><div class="fact-txt"><strong>40%</strong>людей отказываются от спорта из-за усталости. Но умеренные тренировки снижают хроническую усталость эффективнее отдыха.</div></div>
+      <div class="fact-cell"><div class="fact-lbl">// Мозг и движение</div><div class="fact-txt"><strong>20 мин</strong>ходьбы немедленно улучшают исполнительные функции мозга. Студенты перед экзаменом показали результаты выше на 17%.</div></div>
+      <div class="fact-cell"><div class="fact-lbl">// Бег босиком</div><div class="fact-txt"><strong>200 000</strong>лет эволюции без кроссовок. Стопа — 26 костей, 33 сустава, 100+ мышц. Идеальная амортизация.</div></div>
+      <div class="fact-cell"><div class="fact-lbl">// Тихая пандемия</div><div class="fact-txt"><strong>$67B</strong>ежегодных расходов здравоохранения из-за низкой физической активности населения.</div></div>
+      <div class="fact-cell"><div class="fact-lbl">// Первые игры</div><div class="fact-txt"><strong>776<br>до н.э.</strong>Во время Олимпийских игр Греция объявляла перемирие. Спорт был важнее войны.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="page-overlay dark-overlay" id="page-quiz">
+  <div class="overlay-header">
+    <span class="overlay-title">Тест</span>
+    <button class="overlay-close" onclick="closePage('quiz')">✕ Закрыть</button>
+  </div>
+  <div class="overlay-body">
+    <div class="quiz-wrap">
+      <div class="q-q" id="qQ"></div>
+      <div class="q-os" id="qOs"></div>
+      <div class="q-bot">
+        <div class="q-prog" id="qP"></div>
+        <div class="q-feed" id="qF"></div>
+        <button class="q-btn" id="qB" onclick="nextQ()">Далее →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MAIN PAGE
+══════════════════════════════════════ -->
+
+<section class="hero">
+  <div class="hero-img">
+    <img src="https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?w=1800&q=85" alt="" id="heroParallax">
+  </div>
+  <div class="hero-inner">
+    <div class="hero-tag">Исследование — 2026</div>
+    <h1 class="hero-h">Спорт<br><em>меняет</em><br>жизнь</h1>
+    <div class="hero-foot">
+      <p class="hero-desc">Физическая активность — не дисциплина. Это решение, которое перестраивает тело, мозг и время.</p>
+      <div class="scroll-hint">Скролл</div>
+    </div>
+  </div>
+</section>
+
+<section class="intro">
+  <div class="intro-big reveal">
+    <span>150</span>
+    <span>минут</span>
+  </div>
+  <div class="intro-copy reveal">
+    <p>Именно столько в неделю рекомендует Всемирная организация здравоохранения. <strong>Не марафон. Не спортзал пять дней.</strong> Просто 150 минут умеренной активности.</p>
+    <p>Но только <strong>каждый четвёртый человек</strong> на планете соответствует этой норме. И это видно: в цифрах смертности, в нагрузке на медицину, в качестве каждого дня.</p>
+    <div class="intro-source">// ВОЗ — Global Action Plan on Physical Activity 2018–2030</div>
+  </div>
+</section>
+
+<section class="lookbook">
+  <div class="sec-head reveal"><span class="sec-n">01</span><h2 class="sec-t">В движении</h2></div>
+  <div class="lb-scroll" id="lbScroll">
+    <div class="lb-item"><img class="lb-img" src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800&q=80" alt=""><div class="lb-cnt"><div class="lb-num">001</div><div class="lb-name">Сила</div><div class="lb-sub">Тело как архитектура</div></div></div>
+    <div class="lb-item"><img class="lb-img" src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800&q=80" alt=""><div class="lb-cnt"><div class="lb-num">002</div><div class="lb-name">Бег</div><div class="lb-sub">Медитация в движении</div></div></div>
+    <div class="lb-item"><img class="lb-img" src="https://images.unsplash.com/photo-1551958219-acbc595ba3c8?w=800&q=80" alt=""><div class="lb-cnt"><div class="lb-num">003</div><div class="lb-name">Футбол</div><div class="lb-sub">Командный интеллект</div></div></div>
+    <div class="lb-item"><img class="lb-img" src="https://images.unsplash.com/photo-1546519638-68e109498ffc?w=800&q=80" alt=""><div class="lb-cnt"><div class="lb-num">004</div><div class="lb-name">Баскетбол</div><div class="lb-sub">Взрыв и точность</div></div></div>
+    <div class="lb-item"><img class="lb-img" src="https://images.unsplash.com/photo-1530549387789-4c1017266635?w=800&q=80" alt=""><div class="lb-cnt"><div class="lb-num">005</div><div class="lb-name">Плавание</div><div class="lb-sub">Полное тело — ноль нагрузки</div></div></div>
+    <div class="lb-item"><img class="lb-img" src="https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=800&q=80" alt=""><div class="lb-cnt"><div class="lb-num">006</div><div class="lb-name">Велоспорт</div><div class="lb-sub">Свобода и кардио</div></div></div>
+  </div>
+</section>
+
+<section class="sports">
+  <div class="sec-head reveal"><span class="sec-n">02</span><h2 class="sec-t">Дисциплины</h2></div>
+  <div style="margin-top:80px" id="sportsList">
+    <div class="sport-row" data-img="https://images.unsplash.com/photo-1551958219-acbc595ba3c8?w=900&q=80" data-title="Футбол" data-full="Футбол — самый популярный командный спорт на планете. За 90 минут матча полузащитник пробегает до 12 км, сменяя режимы от спринта до ходьбы сотни раз. Это кардио высшей интенсивности и постоянная когнитивная нагрузка: тактика, чтение игры, командная коммуникация в режиме реального времени. Снижает риск сердечно-сосудистых заболеваний на 35%." data-tags="Командный,Кардио,Координация,Тактика,12 км / матч">
+      <div class="sport-row-inner"><span class="s-idx">001</span><div class="s-name-wrap"><div class="s-name">Футбол</div><div class="s-sub">Командный — выносливость — интеллект</div></div><div class="s-desc-col">За 90 минут матча полузащитник пробегает до 12 км. Кардио высшей интенсивности плюс тактическое мышление.</div><div class="s-stat"><span class="s-stat-n">270M</span><span class="s-stat-l">Игроков</span></div></div>
+      <div class="sport-expand"></div>
+    </div>
+    <div class="sport-row" data-img="https://images.unsplash.com/photo-1546519638-68e109498ffc?w=900&q=80" data-title="Баскетбол" data-full="Баскетбол — это взрыв. Непрерывная смена ускорений, прыжков, резких остановок тренирует быстрые мышечные волокна и вестибулярный аппарат. За игру НБА игрок преодолевает 4–5 км с пиковой интенсивностью. Сжигает до 800 ккал в час, развивает периферийное зрение и способность принимать мгновенные решения под давлением." data-tags="Командный,Взрыв,Рефлексы,800 ккал/ч,Координация">
+      <div class="sport-row-inner"><span class="s-idx">002</span><div class="s-name-wrap"><div class="s-name">Баскетбол</div><div class="s-sub">Взрыв — рефлексы — координация</div></div><div class="s-desc-col">Постоянные смены направления, прыжки и спринты. До 800 ккал за игру.</div><div class="s-stat"><span class="s-stat-n">450M</span><span class="s-stat-l">Фанатов</span></div></div>
+      <div class="sport-expand"></div>
+    </div>
+    <div class="sport-row" data-img="https://images.unsplash.com/photo-1530549387789-4c1017266635?w=900&q=80" data-title="Плавание" data-full="Плавание задействует около 95% мышц тела при нулевой ударной нагрузке на суставы. Идеально как для высокоинтенсивных тренировок, так и для реабилитации. Расширяет объём лёгких, снижает частоту сердечных сокращений в покое и значительно уменьшает уровень кортизола — гормона стресса." data-tags="Полное тело,Реабилитация,Суставы,95% мышц,700 ккал/ч">
+      <div class="sport-row-inner"><span class="s-idx">003</span><div class="s-name-wrap"><div class="s-name">Плавание</div><div class="s-sub">Полное тело — суставы — дыхание</div></div><div class="s-desc-col">95% мышц без ударной нагрузки. Идеально для реабилитации и долгосрочного здоровья.</div><div class="s-stat"><span class="s-stat-n">700</span><span class="s-stat-l">Ккал / час</span></div></div>
+      <div class="sport-expand"></div>
+    </div>
+    <div class="sport-row" data-img="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=900&q=80" data-title="Бег" data-full="Бег — самый доступный вид спорта: не нужно оборудования, зала или команды. Снижает риск сердечно-сосудистых заболеваний на 45%, увеличивает объём гиппокампа — зону памяти мозга. Регулярные пробежки стимулируют выработку BDNF — нейротрофического фактора, защищающего нейроны." data-tags="Кардио,Доступность,Мозг,−45% риск инфаркта,Долголетие">
+      <div class="sport-row-inner"><span class="s-idx">004</span><div class="s-name-wrap"><div class="s-name">Бег</div><div class="s-sub">Доступность — медитация — сердце</div></div><div class="s-desc-col">Снижает риск ССЗ на 45%. Увеличивает объём гиппокампа — зону памяти мозга.</div><div class="s-stat"><span class="s-stat-n">−45%</span><span class="s-stat-l">Риск для сердца</span></div></div>
+      <div class="sport-expand"></div>
+    </div>
+    <div class="sport-row" data-img="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=900&q=80" data-title="Физкультура" data-full="Физкультура — это фундамент. Ежедневная гимнастика, растяжка, базовые функциональные движения без дорогого оборудования. Регулярная умеренная активность снижает смертность от всех причин на 30%. ВОЗ в 2026 году называет гиподинамию одной из ведущих причин неинфекционных заболеваний." data-tags="Ежедневно,Без инвентаря,Основа,−30% смертность,ВОЗ">
+      <div class="sport-row-inner"><span class="s-idx">005</span><div class="s-name-wrap"><div class="s-name">Физкультура</div><div class="s-sub">Основа — профилактика — долголетие</div></div><div class="s-desc-col">Снижает смертность от всех причин на 30%. Фундамент, без которого остальное теряет смысл.</div><div class="s-stat"><span class="s-stat-n">−30%</span><span class="s-stat-l">Смертность</span></div></div>
+      <div class="sport-expand"></div>
+    </div>
+    <div class="sport-row" data-img="https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=900&q=80" data-title="Велоспорт" data-full="Велоспорт объединяет высокую кардионагрузку с минимальным воздействием на суставы. Один час езды сжигает 500–600 ккал и снижает уровень кортизола. Исследования 2026 года: регулярные велосипедисты имеют биологический возраст на 9–10 лет моложе паспортного по ключевым маркерам здоровья." data-tags="Кардио,Суставы,600 ккал/ч,Биологический возраст,Похудение">
+      <div class="sport-row-inner"><span class="s-idx">006</span><div class="s-name-wrap"><div class="s-name">Велоспорт</div><div class="s-sub">Выносливость — суставы — эндорфины</div></div><div class="s-desc-col">Нулевая ударная нагрузка при высоком кардио-эффекте. До 600 ккал за час езды.</div><div class="s-stat"><span class="s-stat-n">600</span><span class="s-stat-l">Ккал / час</span></div></div>
+      <div class="sport-expand"></div>
+    </div>
+  </div>
+</section>
+
+<div class="stats-strip">
+  <div class="st-box reveal"><div class="st-n" data-to="3.5" data-suf="B">0</div><div class="st-l">человек занимаются спортом в мире</div></div>
+  <div class="st-box reveal"><div class="st-n" data-to="7" data-suf=" лет">0</div><div class="st-l">дольше живут физически активные люди</div></div>
+  <div class="st-box reveal"><div class="st-n" data-to="48" data-suf="%">0</div><div class="st-l">снижение тревожности после 20 мин нагрузки</div></div>
+  <div class="st-box reveal"><div class="st-n" data-to="300" data-suf="+">0</div><div class="st-l">видов спорта признаны МОК</div></div>
+</div>
+
+<section class="timeline">
+  <div class="sec-head reveal"><span class="sec-n">03</span><h2 class="sec-t">История</h2></div>
+  <div class="tl-list">
+    <div class="tl-row"><div class="tl-yr">776<small>до н.э.</small></div><div><div class="tl-head">Первые Олимпийские игры</div><div class="tl-body">Древняя Греция, Олимпия. Атлеты со всей Эллады соревновались в беге, борьбе и пятиборье. Победители получали венок из оливковых ветвей и бессмертие в памяти народа.</div></div></div>
+    <div class="tl-row"><div class="tl-yr">1863</div><div><div class="tl-head">Рождение футбола</div><div class="tl-body">Лондон. Футбольная ассоциация кодифицировала правила. Через 160 лет — самый популярный спорт на Земле с 4 млрд болельщиков.</div></div></div>
+    <div class="tl-row"><div class="tl-yr">1891</div><div><div class="tl-head">Изобретение баскетбола</div><div class="tl-body">Джеймс Нейсмит прибил два персиковых корзины в зале колледжа. Просто хотел занять студентов зимой.</div></div></div>
+    <div class="tl-row"><div class="tl-yr">1896</div><div><div class="tl-head">Возрождение Олимпиады</div><div class="tl-body">Афины. Пьер де Кубертен. 14 стран, 241 атлет, 9 дисциплин. Сегодня — 10 000+ спортсменов из 200+ стран.</div></div></div>
+    <div class="tl-row"><div class="tl-yr">1972</div><div><div class="tl-head">Джоггинг-революция</div><div class="tl-body">Книга Бауэрмана «Джоггинг» разошлась миллионным тиражом. Бег перестал быть уделом профессионалов.</div></div></div>
+    <div class="tl-row"><div class="tl-yr">2026</div><div><div class="tl-head">Персонализированный спорт</div><div class="tl-body">ИИ-тренеры, биометрия в реальном времени, генетические тесты. Спорт становится таким же точным, как медицина. Эпоха индивидуальных протоколов.</div></div></div>
+  </div>
+</section>
+
+<div class="quote-s reveal">
+  <div style="max-width:900px;">
+    <span class="quote-mark">"</span>
+    <div class="quote-text">Тело — это единственное место, где тебе точно придётся прожить всю жизнь. Стоит за ним ухаживать.</div>
+    <div class="quote-author">// Jim Rohn — предприниматель, философ</div>
+  </div>
+</div>
+
+<footer>
+  <div class="f-logo">Sport / Life</div>
+  <div class="f-info">ВОЗ · Statista · British Journal of Sports Medicine<br>Harvard Health · JAMA — 2026</div>
+</footer>
+
+<script>
+// ── MENU ──
+let menuOpen = false;
+const menuBtn = document.getElementById('menuBtn');
+const sidePanel = document.getElementById('sidePanel');
+const menuOverlay = document.getElementById('menuOverlay');
+
+function toggleMenu() {
+  menuOpen = !menuOpen;
+  menuBtn.classList.toggle('open', menuOpen);
+  sidePanel.classList.toggle('open', menuOpen);
+  menuOverlay.classList.toggle('open', menuOpen);
+  document.body.style.overflow = menuOpen ? 'hidden' : '';
+}
+function closeMenu() {
+  menuOpen = false;
+  menuBtn.classList.remove('open');
+  sidePanel.classList.remove('open');
+  menuOverlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ── OPEN / CLOSE OVERLAY PAGES ──
+function openPage(id) {
+  closeMenu();
+  const el = document.getElementById('page-' + id);
+  el.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  // trigger compare bars if needed
+  if (id === 'compare') setTimeout(() => {
+    document.querySelectorAll('.cmp-bar-fill').forEach(b => b.style.transform = 'scaleX(1)');
+  }, 150);
+  // reset quiz if opening
+  if (id === 'quiz') { qi = 0; sc = 0; loadQ(); }
+}
+function closePage(id) {
+  document.getElementById('page-' + id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+// close on escape
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.page-overlay.open').forEach(el => el.classList.remove('open'));
+    closeMenu();
+    document.body.style.overflow = '';
+  }
+});
+
+// ── NAV DARK/LIGHT ──
+window.addEventListener('scroll', () => {
+  const dark = window.scrollY < window.innerHeight * 0.8;
+  menuBtn.classList.toggle('dark', !dark);
+  document.getElementById('siteLogo').classList.toggle('dark', !dark);
+});
+
+// ── PARALLAX ──
+const heroImg = document.getElementById('heroParallax');
+window.addEventListener('scroll', () => {
+  if (window.scrollY < window.innerHeight)
+    heroImg.style.transform = `translateY(${window.scrollY * 0.28}px)`;
+}, {passive: true});
+
+// ── REVEAL ──
+const ro = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+}, {threshold: 0.07});
+document.querySelectorAll('.reveal, .tl-row').forEach(el => ro.observe(el));
+
+// ── FLOAT IMG ──
+const fi = document.getElementById('floatImg');
+const fs = document.getElementById('floatSrc');
+document.addEventListener('mousemove', e => {
+  fi.style.left = e.clientX + 'px';
+  fi.style.top = e.clientY + 'px';
+});
+
+// ── DISCIPLINES ACCORDION ──
+document.querySelectorAll('.sport-row').forEach(row => {
+  const img = row.dataset.img;
+  const expand = row.querySelector('.sport-expand');
+  const tags = (row.dataset.tags||'').split(',').map(t=>`<span class="expand-tag">${t.trim()}</span>`).join('');
+  expand.innerHTML = `
+    <div class="expand-img"><img src="${img}" alt="${row.dataset.title}" loading="lazy"></div>
+    <div class="expand-info">
+      <div class="expand-title">${row.dataset.title}</div>
+      <div class="expand-body">${row.dataset.full}</div>
+      <div class="expand-tags">${tags}</div>
+    </div>`;
+  row.addEventListener('mouseenter', () => { fs.src = img; fi.style.opacity = '1'; });
+  row.addEventListener('mouseleave', () => { fi.style.opacity = '0'; });
+  row.querySelector('.sport-row-inner').addEventListener('click', () => {
+    const isOpen = expand.classList.contains('open');
+    document.querySelectorAll('.sport-expand.open').forEach(e => e.classList.remove('open'));
+    document.querySelectorAll('.sport-row.active').forEach(r => r.classList.remove('active'));
+    if (!isOpen) { expand.classList.add('open'); row.classList.add('active'); }
+  });
+});
+
+// ── LOOKBOOK DRAG ──
+const lb = document.getElementById('lbScroll');
+let lbDown = false, lbX, lbLeft;
+lb.addEventListener('mousedown', e => { lbDown=true; lbX=e.pageX-lb.offsetLeft; lbLeft=lb.scrollLeft; });
+lb.addEventListener('mouseleave', () => lbDown=false);
+lb.addEventListener('mouseup', () => lbDown=false);
+lb.addEventListener('mousemove', e => {
+  if(!lbDown) return; e.preventDefault();
+  lb.scrollLeft = lbLeft-(e.pageX-lb.offsetLeft-lbX);
+});
+
+// ── STAT COUNTERS ──
+const co = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(!e.isIntersecting) return;
+    const el = e.target.querySelector('.st-n'); if(!el) return;
+    const to = parseFloat(el.dataset.to), suf = el.dataset.suf;
+    const dec = String(to).includes('.')?1:0;
+    let cur = 0; const inc = to/55;
+    const t = setInterval(()=>{
+      cur = Math.min(cur+inc,to);
+      el.textContent = cur.toFixed(dec)+suf;
+      if(cur>=to) clearInterval(t);
+    },22);
+    co.unobserve(e.target);
+  });
+},{threshold:0.4});
+document.querySelectorAll('.st-box').forEach(el=>co.observe(el));
+
+// ── COMPARE ──
+const sportData = {
+  football:  {name:'Футбол',    kcal:550,cardio:90,muscle:55,joints:60,stress:85,rec:'Сердце, выносливость, командный дух'},
+  basketball:{name:'Баскетбол', kcal:600,cardio:85,muscle:60,joints:55,stress:80,rec:'Координация, взрывная сила, рефлексы'},
+  swimming:  {name:'Плавание',  kcal:650,cardio:88,muscle:80,joints:98,stress:92,rec:'Реабилитация, полное тело, суставы'},
+  running:   {name:'Бег',       kcal:700,cardio:95,muscle:45,joints:50,stress:88,rec:'Сердце, похудение, выносливость'},
+  cycling:   {name:'Велоспорт', kcal:580,cardio:88,muscle:55,joints:95,stress:82,rec:'Суставы, выносливость, кардио'},
+  gym:       {name:'Силовая',   kcal:380,cardio:45,muscle:95,joints:75,stress:70,rec:'Сила, метаболизм, состав тела'},
+};
+function renderCmp() {
+  const a = sportData[document.getElementById('cmpA').value];
+  const b = sportData[document.getElementById('cmpB').value];
+  const metrics = [
+    {key:'kcal',label:'Ккал / час',suf:''},
+    {key:'cardio',label:'Кардио нагрузка',suf:'%'},
+    {key:'muscle',label:'Мышечная нагрузка',suf:'%'},
+    {key:'joints',label:'Щадящий для суставов',suf:'%'},
+    {key:'stress',label:'Снижение стресса',suf:'%'},
+  ];
+  document.getElementById('cmpResult').innerHTML = `<div class="cmp-result">${[a,b].map(s=>`
+    <div class="cmp-col">
+      <div class="cmp-col-name">${s.name}</div>
+      ${metrics.map(m=>`
+        <div class="cmp-row"><span class="cmp-lbl">${m.label}</span><span class="cmp-val">${s[m.key]}${m.suf}</span></div>
+        <div class="cmp-bar"><div class="cmp-bar-fill" style="width:${m.key==='kcal'?s[m.key]/8:s[m.key]}%"></div></div>
+      `).join('')}
+      <div class="cmp-rec">Рекомендуется: ${s.rec}</div>
+    </div>`).join('')}</div>`;
+  setTimeout(()=>document.querySelectorAll('.cmp-bar-fill').forEach(el=>el.style.transform='scaleX(1)'),80);
+}
+renderCmp();
+
+// ── CALC ──
+const MET = {running:10,swimming:8,cycling:7.5,football:7,basketball:7.5,gym:5,walking:3.5};
+function runCalc() {
+  const w = parseFloat(document.getElementById('calcWeight').value)||70;
+  const t = parseFloat(document.getElementById('calcTime').value)||60;
+  const sport = document.getElementById('calcSport');
+  const kcal = Math.round(MET[sport.value]*w*(t/60));
+  const minPerDay = 25;
+  document.getElementById('outKcal').textContent = kcal;
+  document.getElementById('outMin').textContent = minPerDay;
+  document.getElementById('outNote').textContent =
+    `При весе ${w} кг за ${t} мин. Всего ~${minPerDay} мин активности в день достаточно для +1 года жизни по данным ВОЗ 2026.`;
+}
+
+// ── QUIZ ──
+const qs = [
+  {q:"Сколько минут активности в неделю рекомендует ВОЗ?",os:["75 минут","100 минут","150 минут","200 минут"],a:2},
+  {q:"На сколько лет дольше живут физически активные люди?",os:["3 года","5 лет","7 лет","12 лет"],a:2},
+  {q:"Кто изобрёл баскетбол?",os:["Пьер де Кубертен","Джеймс Нейсмит","Уолтер Кэмп","Уильям Морган"],a:1},
+  {q:"Какой процент людей недостаточно активен по данным ВОЗ?",os:["10%","15%","23%","35%"],a:2},
+  {q:"Сколько мышц задействует плавание?",os:["60%","75%","85%","95%"],a:3},
+  {q:"Когда прошли первые Олимпийские игры?",os:["500 до н.э.","776 до н.э.","300 до н.э.","1000 до н.э."],a:1},
+];
+let qi=0,sc=0,an=false;
+function loadQ(){
+  const q=qs[qi];
+  document.getElementById('qQ').textContent=q.q;
+  document.getElementById('qP').textContent=`${qi+1} / ${qs.length}`;
+  document.getElementById('qF').style.display='none';
+  document.getElementById('qB').style.display='none';
+  an=false;
+  const os=document.getElementById('qOs'); os.innerHTML='';
+  q.os.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='q-o';b.textContent=o;b.onclick=()=>pick(i);os.appendChild(b);
+  });
+}
+function pick(i){
+  if(an)return;an=true;
+  const q=qs[qi];
+  document.querySelectorAll('.q-o').forEach((b,idx)=>{
+    b.disabled=true;
+    if(idx===q.a)b.classList.add('correct');
+    else if(idx===i)b.classList.add('wrong');
+  });
+  const f=document.getElementById('qF');f.style.display='block';
+  if(i===q.a){sc++;f.textContent='✓ Верно';f.style.color='rgba(245,244,240,.65)';}
+  else{f.textContent='✗ Неверно';f.style.color='rgba(245,244,240,.25)';}
+  if(qi<qs.length-1)document.getElementById('qB').style.display='inline-block';
+  else setTimeout(()=>{
+    document.getElementById('qQ').textContent=`${sc} / ${qs.length} — ${sc>=5?'Эксперт':sc>=3?'Хорошо':'Учи материал'}`;
+    document.getElementById('qOs').innerHTML='';
+    f.style.display='none';
+  },600);
+}
+function nextQ(){qi++;loadQ();}
+loadQ();
+</script>
+</body>
+</html>
